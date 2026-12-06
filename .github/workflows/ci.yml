@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      # Compare against the baseline accepted on the base branch, not one edited in this PR.
+      - name: Resolve accepted OpenAPI baseline
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          accepted="$RUNNER_TEMP/accepted-openapi.yml"
+          if [ -n "$BASE_REF" ] && git show "origin/$BASE_REF:api/baseline/openapi.yml" > "$accepted" 2>/dev/null; then
+            echo "Using api/baseline/openapi.yml from origin/$BASE_REF"
+          else
+            echo "No baseline on the base branch yet; using the reviewed baseline in this revision."
+            cp api/baseline/openapi.yml "$accepted"
+          fi
+          echo "OPENAPI_BASELINE=$accepted" >> "$GITHUB_ENV"
+
+      - name: Tests and API compatibility gate
+        run: ./gradlew --console=plain check -PopenapiBaseline="$OPENAPI_BASELINE"
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: build/reports/tests

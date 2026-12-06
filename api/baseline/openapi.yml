@@ -1,0 +1,129 @@
+openapi: 3.0.1
+info:
+  title: hello
+  description: Hello world service. Callers authenticate with HTTP Basic service credentials;
+    X-Client-Id identifies the calling client.
+  version: "1.0"
+paths:
+  /hello:
+    get:
+      summary: Return the configured greeting.
+      description: The client ID is validated by `ClientIdFilter` before this method
+        runs; it is bound here only so the OpenAPI contract documents the required
+        header.
+      operationId: getHello
+      parameters:
+      - name: X-Client-Id
+        in: header
+        description: "Caller identifier registered for this environment. Identification\
+          \ only, not authentication."
+        required: true
+        schema:
+          maxLength: 64
+          minLength: 1
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+          type: string
+      responses:
+        "200":
+          description: Configured greeting.
+          headers:
+            X-Request-Id:
+              description: Server-generated request ID for log correlation.
+              schema:
+                type: string
+                format: uuid
+          content:
+            text/plain:
+              schema:
+                type: string
+        "400":
+          description: "X-Client-Id is missing, blank, repeated or malformed (CLIENT_ID_REQUIRED,\
+            \ CLIENT_ID_INVALID)."
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: "Service credentials missing or invalid (AUTHENTICATION_REQUIRED,\
+            \ INVALID_CREDENTIALS). Checked before X-Client-Id."
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+                format: uuid
+            WWW-Authenticate:
+              description: Basic challenge.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: X-Client-Id is well formed but not registered (CLIENT_ID_NOT_ALLOWED).
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected server error (INTERNAL_ERROR).
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - basicAuth: []
+components:
+  schemas:
+    ErrorItem:
+      required:
+      - code
+      - description
+      - message
+      type: object
+      properties:
+        code:
+          minLength: 1
+          type: string
+          description: Stable machine-readable error code.
+          example: CLIENT_ID_REQUIRED
+        message:
+          minLength: 1
+          type: string
+          description: Short summary.
+          example: Client ID is required.
+        description:
+          minLength: 1
+          type: string
+          description: Safe explanation or corrective action.
+          example: Send the X-Client-Id request header.
+    ErrorResponse:
+      required:
+      - error
+      type: object
+      properties:
+        error:
+          minItems: 1
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+  securitySchemes:
+    basicAuth:
+      type: http
+      description: Service-to-service credentials issued per environment.
+      scheme: basic

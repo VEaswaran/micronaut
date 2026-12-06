@@ -1,0 +1,104 @@
+plugins {
+    id("io.micronaut.application") version "5.0.2"
+    id("com.gradleup.shadow") version "9.4.1"
+}
+
+version = "0.1"
+group = "example.hello"
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    openapiDiff
+}
+
+dependencies {
+    annotationProcessor("io.micronaut:micronaut-http-validation")
+    annotationProcessor("io.micronaut.openapi:micronaut-openapi")
+    annotationProcessor("io.micronaut.serde:micronaut-serde-processor")
+    annotationProcessor("io.micronaut.security:micronaut-security-annotations")
+    implementation("io.micronaut:micronaut-management")
+    implementation("io.micronaut.security:micronaut-security")
+    implementation("io.micronaut.serde:micronaut-serde-jackson")
+    implementation("com.google.cloud:google-cloud-secretmanager")
+    implementation("org.apache.logging.log4j:log4j-api")
+    implementation platform("org.apache.logging.log4j:log4j-bom:2.26.1")
+    implementation("org.slf4j:jul-to-slf4j")
+    compileOnly("io.micronaut.openapi:micronaut-openapi-annotations")
+    runtimeOnly("org.apache.logging.log4j:log4j-core")
+    runtimeOnly("org.apache.logging.log4j:log4j-slf4j2-impl")
+    runtimeOnly("org.apache.logging.log4j:log4j-layout-template-json")
+    runtimeOnly("org.yaml:snakeyaml")
+    testImplementation("org.apache.logging.log4j:log4j-core")
+    testImplementation("org.junit.jupiter:junit-jupiter-params")
+    testImplementation("org.yaml:snakeyaml")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    openapiDiff("org.openapitools.openapidiff:openapi-diff-cli:2.1.2")
+}
+
+configurations.matching { it.name != "openapiDiff" }.configureEach {
+    exclude group: "ch.qos.logback"
+    exclude group: "org.slf4j", module: "slf4j-simple"
+    exclude group: "org.slf4j", module: "slf4j-jdk14"
+    exclude group: "org.apache.logging.log4j", module: "log4j-to-slf4j"
+}
+
+application {
+    mainClass = "example.hello.Application"
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion("25")
+    targetCompatibility = JavaVersion.toVersion("25")
+}
+
+micronaut {
+    runtime("netty")
+    testRuntime("junit5")
+    processing {
+        incremental(true)
+        annotations("example.hello.*")
+    }
+}
+
+tasks.named("run") {
+    standardInput = System.in
+}
+
+tasks.named("shadowJar") {
+    mergeServiceFiles()
+    transform(com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer)
+}
+
+def generatedOpenApi = layout.buildDirectory.file("classes/java/main/META-INF/swagger/hello-1.0.yml")
+def acceptedOpenApi = providers.gradleProperty("openapiBaseline").orElse("api/baseline/openapi.yml")
+
+tasks.register("openApiCompatibility", JavaExec) {
+    group = "verification"
+    description = "Fails if the generated OpenAPI document is incompatible with the accepted baseline."
+    dependsOn("compileJava")
+    classpath = configurations.openapiDiff
+    mainClass = "org.openapitools.openapidiff.cli.Main"
+    def baselineFile = file(acceptedOpenApi.get())
+    def candidateFile = generatedOpenApi.get().asFile
+    inputs.file(baselineFile)
+    inputs.file(candidateFile)
+    args(baselineFile.absolutePath, candidateFile.absolutePath, "--fail-on-incompatible")
+}
+
+tasks.named("check") {
+    dependsOn("openApiCompatibility")
+}
+
+tasks.named("test") {
+    // ApiSecurityCompatibilityTest compares security requirements against the same accepted baseline.
+    def baselineFile = file(acceptedOpenApi.get())
+    inputs.file(baselineFile)
+    systemProperty("openapi.baseline", baselineFile.absolutePath)
+}
+
+tasks.withType(AbstractTestTask).configureEach {
+    failOnNoDiscoveredTests = false
+}

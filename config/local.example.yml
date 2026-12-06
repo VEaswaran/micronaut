@@ -1,0 +1,8 @@
+# Copy to config/local.yml (git-ignored) and replace the placeholders. run-local.cmd loads that file.
+# This file holds *references* to pinned secret versions, never the secret values themselves.
+hello:
+  client-id:
+    secret-version: projects/YOUR_PROJECT_ID/secrets/hello-dev-client-id/versions/1
+  basic-auth:
+    username-secret-version: projects/YOUR_PROJECT_ID/secrets/hello-dev-basic-username/versions/1
+    password-secret-version: projects/YOUR_PROJECT_ID/secrets/hello-dev-basic-password/versions/1

@@ -1,0 +1,18 @@
+{
+  "timestamp": {
+    "$resolver": "timestamp",
+    "pattern": {"format": "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "timeZone": "UTC"}
+  },
+  "severity": {
+    "$resolver": "pattern",
+    "pattern": "%level{TRACE=DEBUG, DEBUG=DEBUG, INFO=INFO, WARN=WARNING, ERROR=ERROR, FATAL=CRITICAL}",
+    "stackTraceEnabled": false
+  },
+  "logger": {"$resolver": "logger", "field": "name"},
+  "event": "framework.log",
+  "message": {"$resolver": "message", "stringified": true},
+  "exception": {
+    "class": {"$resolver": "exception", "field": "className"},
+    "frames": {"$resolver": "exception", "field": "stackTrace", "stackTrace": {"stringified": false}}
+  }
+}

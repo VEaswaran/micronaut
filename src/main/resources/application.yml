@@ -1,0 +1,33 @@
+micronaut:
+  application:
+    name: hello
+  server:
+    port: 8080
+  security:
+    enabled: true
+    # Keep 404/405 semantics for unknown routes instead of answering 401.
+    reject-not-found: false
+    basic-auth:
+      enabled: true
+endpoints:
+  all:
+    enabled: false
+  health:
+    enabled: true
+    sensitive: false
+    details-visible: NEVER
+hello:
+  message: "Hello, world!"
+  client-id:
+    # Pinned Secret Manager version, e.g. projects/<project>/secrets/<name>/versions/<number>.
+    # Supplied per environment (config/local.yml locally, Helm ConfigMap on GKE). No default by design.
+    secret-version: ""
+  basic-auth:
+    # Pinned Secret Manager versions holding the service-to-service Basic credentials.
+    username-secret-version: ""
+    password-secret-version: ""
+app:
+  logging:
+    redaction:
+      # Additional field names to mask, merged with the built-in keys.
+      additional-keys: []
