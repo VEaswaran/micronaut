@@ -1,0 +1,13 @@
+datasources:
+  default:
+    url: ${COCKROACH_JDBC_URL}
+    username: ${COCKROACH_USER:root}
+    password: ""
+    driver-class-name: org.postgresql.Driver
+    dialect: POSTGRES
+flyway:
+  datasources:
+    default:
+      enabled: true
+      baseline-on-migrate: true
+      baseline-version: "2"
