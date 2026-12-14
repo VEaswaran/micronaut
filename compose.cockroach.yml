@@ -1,0 +1,14 @@
+name: micronaut-cockroach
+
+services:
+  cockroach:
+    image: cockroachdb/cockroach:v25.4.11
+    command: start-single-node --insecure
+    ports:
+      - "127.0.0.1:26257:26257"
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - cockroach-data:/cockroach/cockroach-data
+
+volumes:
+  cockroach-data:
