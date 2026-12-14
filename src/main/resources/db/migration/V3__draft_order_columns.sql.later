@@ -1,0 +1,20 @@
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS items_subtotal DECIMAL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_total DECIMAL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS fee_total DECIMAL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS tip_total DECIMAL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS tax_total DECIMAL;
+
+ALTER TABLE line_fulfillment_groups ADD COLUMN IF NOT EXISTS store_json JSONB;
+ALTER TABLE line_fulfillment_groups ADD COLUMN IF NOT EXISTS pickup_ready_by STRING;
+ALTER TABLE line_fulfillment_groups ADD COLUMN IF NOT EXISTS pickup_contact_json JSONB;
+ALTER TABLE line_fulfillment_groups ADD COLUMN IF NOT EXISTS shipping_address_json JSONB;
+ALTER TABLE line_fulfillment_groups ADD COLUMN IF NOT EXISTS shipping_method_code STRING;
+
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS line_number INT8;
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS name STRING;
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS image_url STRING;
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS product_url STRING;
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS allowable_quantity_json JSONB;
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS availability_json JSONB;
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS pricing_json JSONB;
+ALTER TABLE line_items ADD COLUMN IF NOT EXISTS fees_json JSONB;
