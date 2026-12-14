@@ -27,6 +27,6 @@ final class UnexpectedErrorHandler implements ExceptionHandler<Exception, HttpRe
                 "method", RequestContext.method(request),
                 "route", RequestContext.route(request),
                 "reason", error.name());
-        return error.toResponse();
+        return error.toResponse(RequestContext.requestId(request));
     }
 }

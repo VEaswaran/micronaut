@@ -16,6 +16,9 @@ endpoints:
     enabled: true
     sensitive: false
     details-visible: NEVER
+    # Probes never call remote systems, so a database outage cannot fail readiness.
+    jdbc:
+      enabled: false
 hello:
   message: "Hello, world!"
   client-id:

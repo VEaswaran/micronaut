@@ -12,6 +12,7 @@ import io.micronaut.http.filter.ServerFilterPhase;
 
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 /**
  * Outermost filter: assigns the request ID, returns it to the caller and logs one completion event per request.
@@ -20,10 +21,15 @@ import java.util.concurrent.TimeUnit;
 final class RequestContextFilter implements Ordered {
 
     private static final String PROBE_PREFIX = "/health";
+    private static final Pattern UUID_FORMAT = Pattern.compile(
+            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
     @RequestFilter
     void start(HttpRequest<?> request) {
-        RequestContext.start(request, UUID.randomUUID().toString(), System.nanoTime());
+        String supplied = request.getHeaders().get(RequestContext.REQUEST_ID_HEADER);
+        String requestId = supplied != null && UUID_FORMAT.matcher(supplied).matches()
+                ? supplied : UUID.randomUUID().toString();
+        RequestContext.start(request, requestId, System.nanoTime());
     }
 
     @ResponseFilter

@@ -109,6 +109,21 @@ docker build -t hello:local .
 
 Multi-stage build on `eclipse-temurin:25`, runs as non-root UID 10001 on port 8080. Publish once per code revision to Artifact Registry and deploy by digest (see `micronaut-config`).
 
+## Local CockroachDB
+
+The optional `compose.cockroach.yml` template starts a single CockroachDB node for local development. The application connects to it only when the datasource is configured. Start Docker Desktop, then run from the project root:
+
+```powershell
+docker compose -f compose.cockroach.yml up -d
+docker compose -f compose.cockroach.yml exec cockroach ./cockroach sql --insecure --host=localhost:26257 --execute="SELECT version();"
+```
+
+The SQL endpoint is `127.0.0.1:26257` and the DB Console is at `http://127.0.0.1:8090`. To open an interactive SQL shell, run `docker compose -f compose.cockroach.yml exec cockroach ./cockroach sql --insecure --host=localhost:26257`. The first startup downloads the pinned image.
+
+The Orders schema is Flyway migrations in `src\main\resources\db\migration`: `V1` creates the tables and `V2` adds the indexes. Flyway runs them at startup when the datasource is configured (see `config\local.example.yml`). `GET /orders/draft` reads the draft from the database on every request. The Cockroach tests load sample draft data from `src\test\resources\db\testdata\draft_order.sql` and run in the `cockroach` test environment (`src\test\resources\application-cockroach.yml`), which baselines an existing schema at version 2.
+
+Stop the node with `docker compose -f compose.cockroach.yml down`; its named Docker volume remains available on the next startup. This node runs **without authentication or TLS** and is for local development only, not production. Ports are bound to loopback, but other local processes and containers with access to the Docker network can connect. Credentials are deferred.
+
 ## AI-assisted delivery
 
 Each change starts with agreed scope, acceptance examples and exclusions. AI drafts the smallest reviewable change with tests; a human reviews the diff and the actual test output before merging. Use only synthetic credentials and sanitized diagnostics in AI inputs. Record test commands, results and unverified assumptions in each PR. `template/plan.md` holds the plan template for new changes.

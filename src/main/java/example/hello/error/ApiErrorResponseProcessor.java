@@ -25,6 +25,7 @@ final class ApiErrorResponseProcessor implements ErrorResponseProcessor<ErrorRes
             error = ApiError.INVALID_CREDENTIALS;
         }
         RequestContext.markFailure(errorContext.getRequest(), error.name());
-        return baseResponse.contentType(MediaType.APPLICATION_JSON_TYPE).body(error.body());
+        String requestId = RequestContext.requestId(errorContext.getRequest());
+        return baseResponse.contentType(MediaType.APPLICATION_JSON_TYPE).body(error.body(requestId));
     }
 }

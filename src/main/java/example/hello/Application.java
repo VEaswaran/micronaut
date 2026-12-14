@@ -18,7 +18,7 @@ import org.slf4j.bridge.SLF4JBridgeHandler;
         description = "Service-to-service credentials issued per environment.")
 public class Application {
 
-    static final String BASIC_AUTH = "basicAuth";
+    public static final String BASIC_AUTH = "basicAuth";
 
     public static void main(String[] args) {
         SLF4JBridgeHandler.removeHandlersForRootLogger();

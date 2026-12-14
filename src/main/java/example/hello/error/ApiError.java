@@ -16,7 +16,13 @@ public enum ApiError {
             "Send exactly one X-Client-Id header containing 1-64 letters, digits, hyphens or underscores."),
     CLIENT_ID_NOT_ALLOWED(HttpStatus.FORBIDDEN, "Client ID is not allowed.", "Use a client ID registered for this environment."),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "Request is invalid.", "Check the request and try again."),
+    INVALID_INCLUDE(HttpStatus.BAD_REQUEST, "Include parameter is invalid.",
+            "Use comma-separated blocks (items, fulfillmentGroups, totals) or dotted keys such as totals.grandTotal."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found.", "Check the request path."),
+    FULFILLMENT_UNAVAILABLE(HttpStatus.UNPROCESSABLE_ENTITY, "Fulfillment option unavailable.",
+            "This item can't be shipped. Choose store pickup instead."),
+    QUANTITY_LIMIT_EXCEEDED(HttpStatus.UNPROCESSABLE_ENTITY, "Quantity limit exceeded.",
+            "A line can hold at most 99 of the same product. Reduce the quantity."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed.", "Use a method listed in the Allow response header."),
     NOT_ACCEPTABLE(HttpStatus.NOT_ACCEPTABLE, "Response type not available.", "Accept a media type documented for this endpoint."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type.", "Send a content type documented for this endpoint."),
@@ -38,12 +44,12 @@ public enum ApiError {
         return status;
     }
 
-    public ErrorResponse body() {
-        return ErrorResponse.of(name(), message, description);
+    public ErrorResponse body(String correlationId) {
+        return ErrorResponse.of(name(), message, description, correlationId);
     }
 
-    public MutableHttpResponse<ErrorResponse> toResponse() {
-        return HttpResponse.<ErrorResponse>status(status).contentType(MediaType.APPLICATION_JSON_TYPE).body(body());
+    public MutableHttpResponse<ErrorResponse> toResponse(String correlationId) {
+        return HttpResponse.<ErrorResponse>status(status).contentType(MediaType.APPLICATION_JSON_TYPE).body(body(correlationId));
     }
 
     public static ApiError forStatus(int code) {

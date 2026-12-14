@@ -18,7 +18,7 @@ import java.util.List;
  * Requires exactly one registered X-Client-Id on business endpoints. Health probes are not matched.
  * The submitted value is never logged.
  */
-@ServerFilter({"/hello", "/hello/**"})
+@ServerFilter({"/hello", "/hello/**", "/orders", "/orders/**"})
 final class ClientIdFilter implements Ordered {
 
     private final ExpectedClientId expectedClientId;
@@ -38,7 +38,7 @@ final class ClientIdFilter implements Ordered {
         }
         RequestContext.markFailure(request, rejection.name());
         AppLog.debug(ClientIdFilter.class, AppEvent.CLIENT_ID_REJECTED, "requestId", requestId, "reason", rejection.name());
-        return rejection.toResponse();
+        return rejection.toResponse(requestId);
     }
 
     private ApiError check(List<String> values) {

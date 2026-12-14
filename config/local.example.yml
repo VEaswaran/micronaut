@@ -6,3 +6,16 @@ hello:
   basic-auth:
     username-secret-version: projects/YOUR_PROJECT_ID/secrets/hello-dev-basic-username/versions/1
     password-secret-version: projects/YOUR_PROJECT_ID/secrets/hello-dev-basic-password/versions/1
+# Optional local CockroachDB (see README "Local CockroachDB"). Uncomment to connect at startup; the app then
+# fails to start when the database is not running. Insecure local node only: there is no password.
+# datasources:
+#   default:
+#     url: jdbc:postgresql://127.0.0.1:26257/order?sslmode=disable
+#     username: root
+#     password: ""
+#     driver-class-name: org.postgresql.Driver
+#     dialect: POSTGRES
+# flyway:
+#   datasources:
+#     default:
+#       enabled: true

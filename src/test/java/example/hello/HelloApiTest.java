@@ -109,11 +109,11 @@ class HelloApiTest {
         HttpResponse<String> response = get("/hello", null);
 
         assertEquals(400, response.statusCode());
-        assertEquals(Map.of("error", List.of(Map.of(
-                        "code", "CLIENT_ID_REQUIRED",
-                        "message", "Client ID is required.",
-                        "description", "Send the X-Client-Id request header."))),
-                json.readValue(response.body(), Map.class));
+        Map<?, ?> error = (Map<?, ?>) ((List<?>) ((Map<?, ?>) json.readValue(response.body(), Map.class)).get("error")).getFirst();
+        assertEquals("CLIENT_ID_REQUIRED", error.get("errorCode"));
+        assertEquals("Client ID is required.", error.get("errorDesc"));
+        assertEquals("Send the X-Client-Id request header.", error.get("errorMessage"));
+        assertEquals(requestId(response), error.get("correlationId"));
     }
 
     @Test
@@ -298,11 +298,12 @@ class HelloApiTest {
         List<?> errors = (List<?>) body.get("error");
         assertEquals(1, errors.size());
         Map<?, ?> error = (Map<?, ?>) errors.getFirst();
-        assertEquals(code, error.get("code"));
-        assertFalse(((String) error.get("message")).isBlank());
-        assertFalse(((String) error.get("description")).isBlank());
+        assertEquals(code, error.get("errorCode"));
+        assertFalse(((String) error.get("errorDesc")).isBlank());
+        assertFalse(((String) error.get("errorMessage")).isBlank());
         assertFalse(response.body().contains("MARKER"));
         UUID.fromString(requestId(response));
+        assertEquals(requestId(response), error.get("correlationId"));
     }
 
     /** Request with valid service credentials. */
